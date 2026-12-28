@@ -7,9 +7,7 @@ import {
 	Plugin,
 } from 'obsidian';
 import {
-	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
+	SettingTab
 } from './settings';
 
 // Remember to rename these classes and interfaces!
@@ -18,9 +16,9 @@ import {
  * The plugin's entry point. Obsidian creates one instance of this class
  * when the plugin is enabled and calls {@link MyPlugin.onload}.
  */
-export default class MyPlugin extends Plugin {
+export default class unFuckSuggestions extends Plugin {
 	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+	declare settings: SettingTab;
 
 	/**
 	 * Called when the plugin is enabled. Register commands, views and
@@ -28,8 +26,6 @@ export default class MyPlugin extends Plugin {
 	 * is disabled.
 	 */
 	async onload() {
-		await this.loadSettings();
-
 		// This creates an icon in the left ribbon.
 		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
 			// Called when the user clicks the icon.
@@ -45,7 +41,7 @@ export default class MyPlugin extends Plugin {
 			id: 'open-modal-simple',
 			name: 'Open modal (simple)',
 			callback: () => {
-				new SampleModal(this.app).open();
+				new SmpModal(this.app).open();
 			},
 		});
 		// This adds an editor command that can perform some operation on the current editor instance
@@ -71,7 +67,7 @@ export default class MyPlugin extends Plugin {
 					// If checking is true, we're simply "checking" if the command can be run.
 					// If checking is false, then we want to actually perform the operation.
 					if (!checking) {
-						new SampleModal(this.app).open();
+						new SmpModal(this.app).open();
 					}
 
 					// This command will only show up in Command Palette when the check function returns true
@@ -82,18 +78,13 @@ export default class MyPlugin extends Plugin {
 		});
 
 		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
+		this.addSettingTab(new SettingTab(this.app, this));
 
 		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
 		// Using this function will automatically remove the event listener when this plugin is disabled.
 		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
 
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
+		});
 	}
 
 	/**
@@ -102,18 +93,6 @@ export default class MyPlugin extends Plugin {
 	 */
 	onunload() {}
 
-	/**
-	 * Loads the saved settings, filling in a default for every value that
-	 * has not been saved yet.
-	 */
-	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
-		);
-	}
-
 	/** Saves the current settings to the plugin's `data.json`. */
 	async saveSettings() {
 		await this.saveData(this.settings);
@@ -121,7 +100,7 @@ export default class MyPlugin extends Plugin {
 }
 
 /** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
+class SmpModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.setText('Woah!');
